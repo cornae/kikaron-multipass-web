@@ -62,7 +62,7 @@ docker restart "$CONTAINER" >/dev/null
 sleep 8
 curl -fsS http://127.0.0.1:8222/alive >/dev/null || rollback "/alive"
 # the page title is set by the app's JS, so check the manifest (static) instead
-curl -fsS http://127.0.0.1:8222/manifest.json | grep -q '"name": *"Multipass"' || rollback "manifest is not Multipass"
-curl -fsS http://127.0.0.1:8222/images/logo.svg | grep -q "<title>Multipass" || rollback "logo"
+curl -fsS http://127.0.0.1:8222/manifest.json | grep -q '"name": *"Passess"' || rollback "manifest is not Passess"
+curl -fsS http://127.0.0.1:8222/images/logo.svg | grep -q "<title>Passess" || rollback "logo"
 rm -rf "$BACKUP" "$WORK"
 log "ok: now on $LATEST ($(cat "$DIR/web-vault/version.json"))"

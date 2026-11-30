@@ -26,20 +26,21 @@ import subprocess
 import sys
 from pathlib import Path
 
-PRODUCT = 'Multipass'
+PRODUCT = 'Passess'
+PRODUCT_NAMES = {'en': 'Passess', 'nl': 'Passen', 'de': 'Pässe', 'fr': 'Pass', 'es': 'Pases', 'it': 'Pass', 'pt': 'Passes', 'da': 'Pas', 'no': 'Pass', 'nb': 'Pass', 'sv': 'Pass', 'fi': 'Passit', 'is': 'Passar', 'cs': 'Průkazy', 'sk': 'Preukazy', 'pl': 'Przepustki', 'ru': 'Пропуска', 'uk': 'Перепустки', 'bg': 'Пропуски', 'sr': 'Пропуснице', 'hr': 'Propusnice', 'sl': 'Prepustnice', 'hu': 'Belépők', 'ro': 'Permise', 'el': 'Πάσα', 'et': 'Pääsmed', 'lt': 'Leidimai', 'lv': 'Caurlaides', 'he': 'מעברים', 'iw': 'מעברים', 'ga': 'Pasanna', 'cy': 'Tocynnau', 'mt': 'Passijiet', 'sq': 'Leje', 'ar': 'تصاريح', 'tr': 'Geçişler'}
 
 # Exact strings in the compiled JS. Each must match at least once or the script
 # fails: an upstream release that changes one is a signal to look, not to ship a
 # half-branded vault.
 JS_EXACT = [
-    ('"Vaultwarden Web"', '"Multipass"'),
-    ('alt","Vaultwarden"', 'alt","Multipass"'),
+    ('"Vaultwarden Web"', '"Passess"'),
+    ('alt","Vaultwarden"', 'alt","Passess"'),
     ('issuer=Vaultwarden', 'issuer=Multipass'),
     ('otpauth://totp/Vaultwarden:', 'otpauth://totp/Multipass:'),
     (' A modified version of the Bitwarden® Web Vault for Vaultwarden '
      '(an unofficial rewrite of the Bitwarden® server).',
      # the wording Bitwarden's trademark guidelines give for a modified version
-     ' Kikaron Multipass was developed using Bitwarden® open source software: a '
+     ' Kikaron Pass was developed using Bitwarden® open source software: a '
      'version of the Bitwarden® web vault (GPL-3.0) for Vaultwarden (AGPL-3.0), '
      'modified by Cornae (2026), without any warranty. Source: '
      'https://github.com/cornae/kikaron-multipass-web'),
@@ -54,9 +55,9 @@ TEXT_FILES = ['index.html', 'manifest.json', 'browserconfig.xml',
               'cca56971e438d22818d6.json']
 
 
-def sub_words(text):
+def sub_words(text, product=PRODUCT):
     """'Bitwarden' -> product name, but never inside a URL or an e-mail."""
-    return re.sub(r'(?<![/.@\w])Bitwarden(?!\.com|\.net|\.eu|\w)', PRODUCT, text)
+    return re.sub(r'(?<![/.@\w])Bitwarden(?!\.com|\.net|\.eu|\w)', product, text)
 
 
 # Words the vault says to a NEW person right after Kikaron has vouched for them,
@@ -67,17 +68,17 @@ def sub_words(text):
 # "join organisation". $CURRENT$ and $MAXIMUM$ are the client's own placeholders.
 COPY = {
     'joinOrganization': {
-        'en': 'Choose your Multipass password',
-        'nl': 'Kies uw Multipass-wachtwoord'},
+        'en': 'Choose your Passess password',
+        'nl': 'Kies uw Passen-wachtwoord'},
     'finishJoiningThisOrganizationBySettingAMasterPassword': {
-        'en': 'This password protects everything in Multipass. Only you know it: '
+        'en': 'This password protects everything in Passess. Only you know it: '
               'Kikaron cannot read your vault and cannot reset the password, so keep it safe.',
-        'nl': 'Dit wachtwoord beschermt alles in Multipass. Alleen u kent het: '
+        'nl': 'Dit wachtwoord beschermt alles in Passen. Alleen u kent het: '
               'Kikaron kan uw kluis niet lezen en het wachtwoord niet herstellen. '
               'Bewaar het dus goed.'},
     'createAccount': {
-        'en': 'Create Multipass vault',
-        'nl': 'Multipass-kluis aanmaken'},
+        'en': 'Create Passess vault',
+        'nl': 'Passen-kluis aanmaken'},
     'masterPassHintText': {
         'en': 'A reminder for yourself - never the password itself. '
               '$CURRENT$/$MAXIMUM$ characters max.',
@@ -89,7 +90,7 @@ COPY = {
 # Dutch: the master password is the Multipass password, in every string the vault
 # shows ("Hoofdwachtwoord", "Nieuw hoofdwachtwoord bevestigen", "...hint").
 WORDS = {
-    'nl': [(re.compile(r'[Hh]oofdwachtwoord'), 'Multipass-wachtwoord')],
+    'nl': [(re.compile(r'[Hh]oofdwachtwoord'), 'Passen-wachtwoord')],
 }
 
 
@@ -97,7 +98,7 @@ WORDS = {
 # straight rename. confirmMasterPassword is that screen's label (the change-password
 # screen has its own key, confirmNewMasterPass, and keeps its "Nieuw").
 NL_COPY = {
-    'confirmMasterPassword': 'Multipass-wachtwoord bevestigen',
+    'confirmMasterPassword': 'Passen-wachtwoord bevestigen',
 }
 
 
@@ -115,7 +116,7 @@ def brand_locales(dst):
                 continue
             msg = entry.get('message')
             if isinstance(msg, str):
-                new = sub_words(msg)
+                new = sub_words(msg, PRODUCT_NAMES.get(lang, PRODUCT))
                 for pattern, repl in WORDS.get(lang, []):
                     new = pattern.sub(repl, new)
                 if new != msg:
@@ -203,7 +204,7 @@ def brand_bridge(dst):
     (dst / name).write_bytes(source)
     tag = '<script src="%s"></script>' % name
     (dst / 'multipass-bridge.html').write_text(
-        '<!doctype html><html><head><meta charset="utf-8"><title>Multipass</title>'
+        '<!doctype html><html><head><meta charset="utf-8"><title>Passess</title>'
         + tag + '</head><body></body></html>', encoding='utf-8')
     connector = dst / 'sso-connector.html'
     if not connector.exists():
